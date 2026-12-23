@@ -26,6 +26,6 @@ public enum ApplicationStatus {
     /** True for APPROVED, DENIED and WITHDRAWN. */
     public boolean isFinal() {
         return this == APPROVED || this == DENIED || this == WITHDRAWN;
-       };
+        }
     }
 
