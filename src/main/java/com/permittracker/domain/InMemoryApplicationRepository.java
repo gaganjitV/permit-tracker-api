@@ -1,31 +1,41 @@
 package com.permittracker.domain;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 /** Keeps applications in a Map. Data is lost when the program stops. */
 public class InMemoryApplicationRepository implements ApplicationRepository {
 
-    // TODO Day 4: add a Map field. Which Map keeps insertion order?
+    // LinkedHashMap keeps the order things were added; a plain HashMap does not.
+    private final Map<UUID, PermitApplication> applications = new LinkedHashMap<>();
 
     @Override
     public void save(PermitApplication application) {
-        throw new UnsupportedOperationException("TODO Day 4");
+        applications.put(application.id(), application);
     }
 
     @Override
     public Optional<PermitApplication> findById(UUID id) {
-        throw new UnsupportedOperationException("TODO Day 4");
+        return Optional.ofNullable(applications.get(id));
     }
 
     @Override
     public List<PermitApplication> findByStatus(ApplicationStatus status) {
-        throw new UnsupportedOperationException("TODO Day 4");
+        List<PermitApplication> matches = new ArrayList<>();
+        for (PermitApplication application : applications.values()) {
+            if (application.status() == status) {
+                matches.add(application);
+            }
+        }
+        return matches;
     }
 
     @Override
     public List<PermitApplication> findAll() {
-        throw new UnsupportedOperationException("TODO Day 4");
+        return List.copyOf(applications.values());
     }
 }
