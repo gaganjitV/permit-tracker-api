@@ -1,6 +1,7 @@
 package com.permittracker.domain;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,7 +18,7 @@ public class PermitApplication {
     private final Applicant applicant;
     private final ApplicationType type;
     private ApplicationStatus status = ApplicationStatus.DRAFT;
-    // TODO Day 3: add a private field that holds the history (a List of StatusChange).
+    private final List<StatusChange> history = new ArrayList<>();
 
     public PermitApplication(UUID id, Applicant applicant, ApplicationType type) {
         this.id = id;
@@ -25,32 +26,37 @@ public class PermitApplication {
         this.type = type;
     }
 
-    /**
-     * Moves to {@code next} and adds a StatusChange to the history.
-     *
-     * @throws InvalidStatusChangeException if the move is not allowed; nothing changes then
-     */
     public void changeStatus(ApplicationStatus next, String changedBy, Instant when) {
-        // TODO Day 3
-        throw new UnsupportedOperationException("TODO Day 3");
+        if (!status.canMoveTo(next)) {
+            throw new InvalidStatusChangeException(status, next);
+        }
+        history.add(new StatusChange(status, next, changedBy, when));
+        status = next;
     }
 
     /** Every change so far, oldest first. Callers must not be able to modify it. */
     public List<StatusChange> history() {
-        // TODO Day 3: returning the field itself would let callers edit the audit log.
-        throw new UnsupportedOperationException("TODO Day 3");
+        return List.copyOf(history);
     }
 
     /** When it was submitted, or empty if it is still a draft. */
     public Optional<Instant> submittedAt() {
-        // TODO Day 3
-        throw new UnsupportedOperationException("TODO Day 3");
+        for (StatusChange change : history) {
+            if (change.to() == ApplicationStatus.SUBMITTED) {
+                return Optional.of(change.changedAt());
+            }
+        }
+        return Optional.empty();
     }
 
     /** When it was approved or denied, or empty. Withdrawing is not a decision. */
     public Optional<Instant> decidedAt() {
-        // TODO Day 3
-        throw new UnsupportedOperationException("TODO Day 3");
+        for (StatusChange change : history) {
+            if (change.to() == ApplicationStatus.APPROVED || change.to() == ApplicationStatus.DENIED) {
+                return Optional.of(change.changedAt());
+            }
+        }
+        return Optional.empty();
     }
 
     public UUID id() {
