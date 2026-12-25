@@ -17,7 +17,7 @@ it finishes the building.
 
 - **Applicants** start a draft, submit it, withdraw it, or delete it before it is submitted.
 - **Clerks** see the longest wait first, review applications, leave notes, and approve or deny.
-- **Managers** get reports: counts by status and type, decisions by clerk, and average time to a decision.
+- **Staff** also get reports: counts by status and type, decisions by clerk, and average time to a decision.
 - **Every change is logged** with who made it and when.
 
 | Sign in | See every request the page sends |
@@ -63,7 +63,7 @@ docker compose --profile full up --build
 | `ana@example.com` | Applicant |
 | `ben@example.com` | Applicant |
 
-The password is `demo` unless you set `DEMO_PASSWORD`. These accounts are for local use only.
+The password is `demo` unless you set `DEMO_PASSWORD`. The accounts are made up.
 
 ## How it works
 

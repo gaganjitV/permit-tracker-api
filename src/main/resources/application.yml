@@ -1,3 +1,9 @@
+server:
+  # A host like Render says which port to use. On your own computer it is 8080.
+  port: ${PORT:8080}
+  # Behind a host's HTTPS proxy, this keeps the links in Swagger on https.
+  forward-headers-strategy: framework
+
 spring:
   application:
     name: permit-tracker-api
@@ -14,5 +20,5 @@ spring:
       hibernate.default_batch_fetch_size: 50
 
 app:
-  # For local use only. Set DEMO_PASSWORD to change it.
+  # Only opens the made-up accounts. Set DEMO_PASSWORD to change it.
   demo-password: ${DEMO_PASSWORD:demo}

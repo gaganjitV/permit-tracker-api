@@ -18,3 +18,14 @@ jobs:
           cache: maven
       # GitHub's machines have Docker, so the PostgreSQL tests run here too.
       - run: mvn -B verify
+
+  # Builds the Docker image and checks that it starts in a small amount of memory.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t permit-tracker .
+      - run: docker run -d --name app -m 512m -e PORT=10000 -p 10000:10000 permit-tracker
+      - run: curl --fail --silent --retry 30 --retry-delay 2 --retry-all-errors -u clerk@example.com:demo http://localhost:10000/me
+      - if: always()
+        run: docker logs app
