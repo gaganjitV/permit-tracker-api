@@ -1,0 +1,8 @@
+# Without a DataSource, Spring also skips JPA and Flyway.
+spring:
+  autoconfigure:
+    exclude: org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
+
+app:
+  # Starts with a few made-up applications (see DemoData).
+  demo-data: true

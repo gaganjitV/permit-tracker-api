@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: permit-tracker-api
+  profiles:
+    # "memory" needs no database. Switch to "postgres" to use a real one.
+    default: memory
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the tables. Hibernate only checks that the classes match them.
+      ddl-auto: validate
+    properties:
+      # Loads the notes of up to 50 applications in one query, not one query each.
+      hibernate.default_batch_fetch_size: 50
+
+app:
+  # For local use only. Set DEMO_PASSWORD to change it.
+  demo-password: ${DEMO_PASSWORD:demo}

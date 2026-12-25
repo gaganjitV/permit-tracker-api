@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-class Day3PermitApplicationTest {
+class PermitApplicationTest {
 
     @Test
     void startsAsADraftWithNoHistory() {
@@ -61,5 +61,23 @@ class Day3PermitApplicationTest {
         PermitApplication application = TestData.submitted(JAN_1);
         application.changeStatus(WITHDRAWN, "ana", JAN_1.plusSeconds(60));
         assertEquals(Optional.empty(), application.decidedAt());
+    }
+
+    @Test
+    void keepsNotesInOrderAndReadOnly() {
+        PermitApplication application = TestData.draft();
+        Note first = new Note("  Missing the site drawing ", "clerk", JAN_1);
+        Note second = new Note("Drawing received", "clerk", JAN_1.plusSeconds(60));
+        application.addNote(first);
+        application.addNote(second);
+
+        assertEquals("Missing the site drawing", first.text());
+        assertEquals(List.of(first, second), application.notes());
+        assertThrows(UnsupportedOperationException.class, () -> application.notes().remove(0));
+    }
+
+    @Test
+    void aNoteNeedsText() {
+        assertThrows(IllegalArgumentException.class, () -> new Note("  ", "clerk", JAN_1));
     }
 }

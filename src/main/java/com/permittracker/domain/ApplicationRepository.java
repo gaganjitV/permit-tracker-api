@@ -17,6 +17,9 @@ public interface ApplicationRepository {
 
     List<PermitApplication> findByStatus(ApplicationStatus status);
 
+    /** Expects a cleaned-up email, as {@link Applicant} stores it. */
+    List<PermitApplication> findByApplicantEmail(String email);
+
     /** All applications, in the order they were first saved. */
     List<PermitApplication> findAll();
 }

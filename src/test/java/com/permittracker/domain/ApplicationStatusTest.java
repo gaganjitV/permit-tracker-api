@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-class Day1ApplicationStatusTest {
+class ApplicationStatusTest {
 
     private static final Map<ApplicationStatus, Set<ApplicationStatus>> ALLOWED = Map.of(
             DRAFT, Set.of(SUBMITTED, WITHDRAWN),

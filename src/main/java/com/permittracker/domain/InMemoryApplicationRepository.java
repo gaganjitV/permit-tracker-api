@@ -35,6 +35,17 @@ public class InMemoryApplicationRepository implements ApplicationRepository {
     }
 
     @Override
+    public List<PermitApplication> findByApplicantEmail(String email) {
+        List<PermitApplication> matches = new ArrayList<>();
+        for (PermitApplication application : applications.values()) {
+            if (application.applicant().email().equals(email)) {
+                matches.add(application);
+            }
+        }
+        return matches;
+    }
+
+    @Override
     public List<PermitApplication> findAll() {
         return List.copyOf(applications.values());
     }

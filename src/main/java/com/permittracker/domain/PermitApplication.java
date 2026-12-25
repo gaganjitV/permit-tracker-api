@@ -19,6 +19,7 @@ public class PermitApplication {
     private final ApplicationType type;
     private ApplicationStatus status = ApplicationStatus.DRAFT;
     private final List<StatusChange> history = new ArrayList<>();
+    private final List<Note> notes = new ArrayList<>();
 
     public PermitApplication(UUID id, Applicant applicant, ApplicationType type) {
         this.id = id;
@@ -37,6 +38,16 @@ public class PermitApplication {
     /** Every change so far, oldest first. Callers must not be able to modify it. */
     public List<StatusChange> history() {
         return List.copyOf(history);
+    }
+
+    /** Notes never change the status, so they are allowed at any point. */
+    public void addNote(Note note) {
+        notes.add(note);
+    }
+
+    /** Every note so far, oldest first. */
+    public List<Note> notes() {
+        return List.copyOf(notes);
     }
 
     /** When it was submitted, or empty if it is still a draft. */

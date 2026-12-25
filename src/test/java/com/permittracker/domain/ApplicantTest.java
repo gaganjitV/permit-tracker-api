@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class Day2ApplicantTest {
+class ApplicantTest {
 
     private final UUID id = UUID.randomUUID();
 

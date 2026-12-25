@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-class Day4InMemoryApplicationRepositoryTest {
+class InMemoryApplicationRepositoryTest {
 
     private final ApplicationRepository repository = new InMemoryApplicationRepository();
 
@@ -47,5 +47,13 @@ class Day4InMemoryApplicationRepositoryTest {
         repository.save(submitted);
         assertEquals(List.of(submitted), repository.findByStatus(ApplicationStatus.SUBMITTED));
         assertTrue(repository.findByStatus(ApplicationStatus.DENIED).isEmpty());
+    }
+
+    @Test
+    void filtersByApplicantEmail() {
+        PermitApplication application = TestData.draft();
+        repository.save(application);
+        assertEquals(List.of(application), repository.findByApplicantEmail("ana@example.com"));
+        assertTrue(repository.findByApplicantEmail("ben@example.com").isEmpty());
     }
 }

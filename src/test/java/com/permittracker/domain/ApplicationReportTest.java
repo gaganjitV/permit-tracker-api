@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-class Day5ApplicationReportTest {
+class ApplicationReportTest {
 
     private final PermitApplication draft = TestData.draft();
     private final PermitApplication newer = TestData.submitted(JAN_1.plus(Duration.ofDays(5)));
@@ -41,5 +41,15 @@ class Day5ApplicationReportTest {
     @Test
     void listsTheLongestWaitingFirst() {
         assertEquals(List.of(older, newer), report.waitingLongestFirst());
+    }
+
+    @Test
+    void countsByType() {
+        assertEquals(Map.of(ApplicationType.BUILDING_PERMIT, 5L), report.countByType());
+    }
+
+    @Test
+    void groupsDecisionsByClerk() {
+        assertEquals(List.of(new ClerkDecisions("clerk", 2, Duration.ofDays(3))), report.decisionsByClerk());
     }
 }

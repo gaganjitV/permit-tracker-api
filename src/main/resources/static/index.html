@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permit Tracker</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body data-screen="login">
+
+  <!-- The 3D blueprint. One canvas, shared by the login screen and the app. -->
+  <section id="blueprint" aria-label="3D map of applications">
+    <div id="city"></div>
+    <div id="city-tip" hidden></div>
+    <div id="city-text"></div>
+  </section>
+
+  <!-- Shown before login -->
+  <main id="login">
+    <form id="login-form">
+      <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/favicon.svg#mark"/></svg>Permit Tracker</p>
+      <h1>Sign in</h1>
+      <label>Email
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="button primary" type="submit"><span>Sign in</span></button>
+      <fieldset>
+        <legend>Demo accounts</legend>
+        <button type="button" class="demo" data-email="clerk@example.com"><b>Clerk</b><span>Reviews applications</span></button>
+        <button type="button" class="demo" data-email="ana@example.com"><b>Ana</b><span>Applies for permits</span></button>
+        <button type="button" class="demo" data-email="ben@example.com"><b>Ben</b><span>Applies for permits</span></button>
+        <p>The password is <code>demo</code>, unless you changed it.</p>
+      </fieldset>
+    </form>
+  </main>
+
+  <!-- Shown after login -->
+  <header id="topbar" hidden>
+    <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="/favicon.svg#mark"/></svg>Permit Tracker</p>
+    <nav id="tabs" aria-label="Main"></nav>
+    <div id="who"></div>
+  </header>
+
+  <main id="app" hidden>
+    <div id="view"></div>
+    <aside id="detail" aria-label="Application details"></aside>
+  </main>
+
+  <!-- Every request the page sends shows up here -->
+  <section id="console" hidden aria-label="Requests">
+    <button id="console-bar" aria-expanded="false" aria-controls="console-body"></button>
+    <div id="console-body">
+      <div id="log" tabindex="0" aria-label="Request log"></div>
+      <form id="send">
+        <h2>Send your own request</h2>
+        <div class="line">
+          <select id="send-method" aria-label="Method">
+            <option>GET</option><option>POST</option><option>PATCH</option>
+          </select>
+          <input id="send-path" list="paths" value="/applications/mine" aria-label="Address" spellcheck="false" autocomplete="off" required>
+          <button class="button primary small" type="submit"><span>Send</span></button>
+        </div>
+        <textarea id="send-body" rows="5" aria-label="JSON body" spellcheck="false" placeholder='{"status": "SUBMITTED"}'></textarea>
+        <p id="send-hint"></p>
+        <datalist id="paths"></datalist>
+      </form>
+    </div>
+  </section>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form" method="dialog">
+      <h2 id="new-title">New application</h2>
+      <label>Applicant name
+        <input id="new-name" maxlength="200" autocomplete="name" required>
+      </label>
+      <p id="new-name-hint" class="hint"></p>
+      <fieldset class="types">
+        <legend>What is it for?</legend>
+        <label><input type="radio" name="type" value="BUILDING_PERMIT" checked><span><b>Building permit</b>Build or change a structure</span></label>
+        <label><input type="radio" name="type" value="BUSINESS_LICENSE"><span><b>Business license</b>Open or run a business</span></label>
+        <label><input type="radio" name="type" value="EVENT_PERMIT"><span><b>Event permit</b>Hold an event in public</span></label>
+      </fieldset>
+      <p id="new-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button class="button primary" type="submit"><span>Create draft</span></button>
+        <button class="button" type="button" id="new-cancel"><span>Cancel</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status"></div>
+</body>
+</html>
