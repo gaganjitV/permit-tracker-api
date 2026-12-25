@@ -11,6 +11,9 @@ them, and every status change is recorded.
 Each application is a building on a 3D blueprint. A draft is only an outline, and approving
 it finishes the building.
 
+**[Try the live demo](https://permit-tracker-34s1.onrender.com)** with one of the [demo logins](#demo-logins).
+It sleeps when nobody is using it, so the first load can take a minute or two.
+
 ![A clerk opens an application, starts the review and approves it. Its building goes up.](docs/demo.gif)
 
 ## What it does
@@ -104,7 +107,8 @@ their own applications, and staff make every other move. A move that breaks the 
 
 ## API
 
-With the app running, you can try every endpoint at <http://localhost:8080/swagger-ui.html>.
+Try every endpoint in the [live API docs](https://permit-tracker-34s1.onrender.com/swagger-ui.html), or at
+<http://localhost:8080/swagger-ui.html> with the app running on your computer.
 
 | Request | Who | What it does |
 | --- | --- | --- |
