@@ -8,6 +8,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -173,6 +174,21 @@ abstract class ApiWorkflow extends ApiTestBase {
 
         move(id, "SUBMITTED", ANA).andExpect(status().isOk());
         getAs("/applications/" + id + "/moves", CLERK).andExpect(jsonPath("$").value(contains("IN_REVIEW")));
+    }
+
+    @Test
+    void aDraftCanBeDeletedButASubmittedOneCannot() throws Exception {
+        String draft = createAs(ANA);
+        addNote(draft, "Remember the site drawing", CLERK).andExpect(status().isCreated());
+        api.perform(delete("/applications/" + draft).with(httpBasic(BEN, "demo"))).andExpect(status().isNotFound());
+        api.perform(delete("/applications/" + draft).with(httpBasic(CLERK, "demo"))).andExpect(status().isForbidden());
+        api.perform(delete("/applications/" + draft).with(httpBasic(ANA, "demo"))).andExpect(status().isNoContent());
+        getAs("/applications/" + draft, ANA).andExpect(status().isNotFound());
+
+        String submitted = createAs(ANA);
+        move(submitted, "SUBMITTED", ANA).andExpect(status().isOk());
+        api.perform(delete("/applications/" + submitted).with(httpBasic(ANA, "demo"))).andExpect(status().isForbidden());
+        getAs("/applications/" + submitted, ANA).andExpect(status().isOk());
     }
 
     @Test

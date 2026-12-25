@@ -102,4 +102,29 @@ class ApplicationServiceTest {
         assertThat(draft.notes()).containsExactly(new Note("Missing the site drawing", "clerk@example.com", NOW));
         verify(applications).save(draft);
     }
+
+    @Test
+    void anApplicantCanDeleteTheirOwnDraft() {
+        service.delete(draft.id(), ANA);
+
+        verify(applications).deleteById(draft.id());
+    }
+
+    @Test
+    void aSubmittedApplicationCannotBeDeleted() {
+        service.changeStatus(draft.id(), SUBMITTED, ANA);
+
+        assertThatThrownBy(() -> service.delete(draft.id(), ANA))
+                .isInstanceOf(NotAllowedException.class);
+        verify(applications, never()).deleteById(any());
+    }
+
+    @Test
+    void onlyTheOwnerCanDeleteADraft() {
+        assertThatThrownBy(() -> service.delete(draft.id(), CLERK))
+                .isInstanceOf(NotAllowedException.class);
+        assertThatThrownBy(() -> service.delete(draft.id(), BEN))
+                .isInstanceOf(ApplicationNotFoundException.class);
+        verify(applications, never()).deleteById(any());
+    }
 }

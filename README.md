@@ -1,69 +1,122 @@
-# Permit & License Application Tracker
+# Permit Tracker
 
-A web page and API for a permit office. Applicants submit permit or license applications, staff
-review and approve or deny them, and every status change is logged.
+[![CI](https://github.com/gaganjitV/permit-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/gaganjitV/permit-tracker-api/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-1c46c4)
+![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4-1c46c4)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-1c46c4)
 
-Built with Java 21, Spring Boot 4, Spring Data JPA, Spring Security, PostgreSQL and Flyway.
-The web page is plain JavaScript and CSS, with three.js for the 3D view.
+A full-stack app for a permit office. People apply for permits and licenses, clerks review
+them, and every status change is recorded.
+
+Each application is a building on a 3D blueprint. A draft is only an outline, and approving
+it finishes the building.
+
+![A clerk opens an application, starts the review and approves it. Its building goes up.](docs/demo.gif)
+
+## What it does
+
+- **Applicants** start a draft, submit it, withdraw it, or delete it before it is submitted.
+- **Clerks** see the longest wait first, review applications, leave notes, and approve or deny.
+- **Managers** get reports: counts by status and type, decisions by clerk, and average time to a decision.
+- **Every change is logged** with who made it and when.
+
+| Sign in | See every request the page sends |
+| --- | --- |
+| ![Sign-in page with a 3D blueprint city](docs/sign-in.png) | ![Request log showing a 409 Conflict and its JSON](docs/requests.png) |
+
+## Built with
+
+| Part | Tools |
+| --- | --- |
+| Back end | Java 21, Spring Boot 4, Spring Security, Spring Data JPA |
+| Database | PostgreSQL, Flyway migrations, SQL functions for the reports |
+| Front end | JavaScript, CSS, three.js |
+| Tests | JUnit 5, Mockito, MockMvc, Testcontainers |
+| Delivery | Docker, GitHub Actions |
 
 ## Run it
 
 You need JDK 21. IntelliJ IDEA includes Maven.
 
-**Without a database:** run `PermitTrackerApplication`, then open
+**The quick way, no database:** run `PermitTrackerApplication`, then open
 <http://localhost:8080>. It starts with a few made-up applications, and anything you add is
-lost when you stop it. The API docs are at <http://localhost:8080/swagger-ui.html>.
+lost when you stop it.
 
-**With PostgreSQL** (needs Docker):
+**With PostgreSQL** (needs Docker): start the database, then run `PermitTrackerApplication`
+with the active profile set to `postgres`.
 
 ```
 docker compose up -d db
 ```
 
-Then run `PermitTrackerApplication` with the active profile set to `postgres`.
+**Everything in Docker:**
 
-**Everything in Docker:** `docker compose --profile full up --build`
+```
+docker compose --profile full up --build
+```
 
 ### Demo logins
 
 | Login | Role |
 | --- | --- |
-| ana@example.com | Applicant |
-| ben@example.com | Applicant |
-| clerk@example.com | Staff |
+| `clerk@example.com` | Staff |
+| `ana@example.com` | Applicant |
+| `ben@example.com` | Applicant |
 
 The password is `demo` unless you set `DEMO_PASSWORD`. These accounts are for local use only.
 
-## The web page
+## How it works
 
-Every application is a building on a 3D blueprint. A draft is only an outline, and it gets
-built as the application moves toward approval.
+```mermaid
+flowchart LR
+    Page["Web page<br>app.js, api.js"] -->|JSON over HTTP| Controller
+    Controller --> Service
+    Service --> Rules["Domain rules"]
+    Service --> Repo["ApplicationRepository<br>(interface)"]
+    Repo --> Memory["In memory"]
+    Repo --> Postgres[("PostgreSQL")]
+```
 
-- Staff land on the applications waiting for review, longest wait first.
-- Applicants can start, submit and withdraw their own.
-- The bar at the bottom shows every request the page sends. Open it to send your own.
+- **The status rules are in one place,** the `ApplicationStatus` enum. The page asks the API which
+  moves are allowed, so the rules are never written twice.
+- **The service only knows the interface,** so the storage can change without touching it.
+- **Two clerks can't overwrite each other.** With PostgreSQL, the second one gets a `409 Conflict`.
+- **Someone else's application looks missing.** You get a `404`, so nobody can learn which ids exist.
 
-The files are in `src/main/resources/static`, and Spring serves them. There is no build step.
+### Status rules
 
-| File | What it does |
-| --- | --- |
-| `js/api.js` | Sends every request to the API |
-| `js/app.js` | Login, lists, details and reports |
-| `js/city.js` | The 3D blueprint |
-| `js/console.js` | The request bar at the bottom |
+```mermaid
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> SUBMITTED
+    SUBMITTED --> IN_REVIEW
+    IN_REVIEW --> NEEDS_INFO
+    NEEDS_INFO --> IN_REVIEW
+    IN_REVIEW --> APPROVED
+    IN_REVIEW --> DENIED
+    APPROVED --> [*]
+    DENIED --> [*]
+```
 
-## Endpoints
+An applicant can also withdraw at any point before a decision. Applicants submit and withdraw
+their own applications, and staff make every other move. A move that breaks the rules gets a
+`409 Conflict`.
+
+## API
+
+With the app running, you can try every endpoint at <http://localhost:8080/swagger-ui.html>.
 
 | Request | Who | What it does |
 | --- | --- | --- |
+| `GET /me` | Anyone logged in | Show who is logged in |
 | `POST /applications` | Anyone logged in | Start a draft |
+| `GET /applications/mine` | Anyone logged in | List your own applications |
 | `GET /applications/{id}` | Owner or staff | Show one application |
+| `DELETE /applications/{id}` | Owner | Delete it while it is still a draft |
 | `GET /applications/{id}/history` | Owner or staff | Show every status change |
-| `GET /applications/{id}/notes` | Owner or staff | Show the notes from staff |
 | `GET /applications/{id}/moves` | Owner or staff | List the moves you can make now |
 | `PATCH /applications/{id}/status` | Owner or staff | Move it to a new status |
-| `GET /me` | Anyone logged in | Show who is logged in |
-| `GET /applications/mine` | Anyone logged in | List your own applications |
+| `GET /applications/{id}/notes` | Owner or staff | Show the notes from staff |
 | `POST /applications/{id}/notes` | Staff | Add a note |
 | `GET /applications?status=SUBMITTED` | Staff | List applications |
 | `GET /applications/waiting` | Staff | Open applications, longest wait first |
@@ -72,31 +125,17 @@ The files are in `src/main/resources/static`, and Spring serves them. There is n
 | `GET /reports/by-clerk` | Staff | Decisions and average time for each clerk |
 | `GET /reports/processing-time` | Staff | Average time to a decision |
 
-## Status rules
+## Where things are
 
-| From | Can move to |
+| Folder | What is in it |
 | --- | --- |
-| DRAFT | SUBMITTED, WITHDRAWN |
-| SUBMITTED | IN_REVIEW, WITHDRAWN |
-| IN_REVIEW | NEEDS_INFO, APPROVED, DENIED, WITHDRAWN |
-| NEEDS_INFO | IN_REVIEW, WITHDRAWN |
-| APPROVED, DENIED, WITHDRAWN | nothing, these are final |
-
-Applicants can submit and withdraw their own applications. Staff make every other move.
-A move that breaks the rules gets a `409 Conflict`.
-
-## How it fits together
-
-```
-request -> api -> service -> domain rules
-                     |
-                     v
-        ApplicationRepository (interface)
-             /                 \
-   in-memory version     PostgreSQL version
-```
-
-The service only knows the interface, so the storage can change without touching it.
+| `api` | Controllers, and the JSON that goes in and out |
+| `service` | The steps behind each request, and who may do what |
+| `domain` | The rules, in plain Java with no Spring |
+| `memory`, `database` | The two kinds of storage |
+| `config` | Security, profiles and the demo data |
+| `resources/static` | The web page. Spring serves it, so there is no build step |
+| `resources/db/migration` | The database tables and SQL functions, in order |
 
 ## Tests
 
@@ -105,4 +144,5 @@ mvn test
 ```
 
 The same API tests run twice: once with the in-memory storage and once against a real
-PostgreSQL in Docker. The PostgreSQL ones are skipped if Docker is not running.
+PostgreSQL in Docker. The PostgreSQL ones are skipped if Docker is not running. GitHub Actions
+runs the tests on every push.
