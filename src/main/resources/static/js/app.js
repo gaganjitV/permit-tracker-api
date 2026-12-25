@@ -327,6 +327,7 @@ async function drawDetail(id, justMoved = false) {
       : chip(status)),
     el('ol.steps', { data: { status } }, steps.map((step, i) => el('li', { className: i < reached ? 'done' : '' }, step))),
     moves.length ? el('div.actions', {}, moves.map(next => moveButton(application, next))) : '',
+      status === 'DRAFT' && !state.user.staff ? el('div.actions', {}, deleteButton(id)) : '',
     el('section', {}, el('h3', {}, 'Notes from staff'),
       notes.length ? el('ul.notes', {}, notes.map(note => el('li', {}, el('p', {}, note.text), el('small', {}, `${note.author}, ${dateTime(note.writtenAt)}`))))
         : el('p.hint', {}, 'No notes yet.'),
@@ -372,6 +373,18 @@ function moveButton({ id, status }, next) {
     }
   }, good ? 'primary' : NO_WAY_BACK.includes(next) ? 'danger' : '');
   return node;
+}
+
+function deleteButton(id) {
+  return button('Delete draft', async () => {
+    if (!confirm('Delete this draft?')) return;
+    try {
+      await api.remove(id);
+      toast('Draft deleted');
+      closeDetail();
+      await refresh();
+    } catch (problem) { toast(problem.message, true); }
+  }, 'danger');
 }
 
 function noteForm(id) {

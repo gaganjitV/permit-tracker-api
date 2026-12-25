@@ -75,5 +75,7 @@ export const api = {
   create: (applicantName, type) => call('POST', '/applications', { applicantName, type }),
   move: (id, status) => call('PATCH', `/applications/${id}/status`, { status }),
   addNote: (id, text) => call('POST', `/applications/${id}/notes`, { text }),
+  remove: id => call('DELETE', `/applications/${id}`),
   report: name => call('GET', `/reports/${name}`),
 };
+

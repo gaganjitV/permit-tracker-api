@@ -60,4 +60,9 @@ class DatabaseApplicationRepository implements ApplicationRepository {
         return applications.findAllByOrderByCreatedAt().stream()
                 .map(ApplicationEntity::toDomain).toList();
     }
+
+    @Override
+    public void deleteById(UUID id) {
+        applications.deleteById(id);
+    }
 }

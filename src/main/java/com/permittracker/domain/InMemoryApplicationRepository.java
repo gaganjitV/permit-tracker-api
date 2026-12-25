@@ -49,4 +49,9 @@ public class InMemoryApplicationRepository implements ApplicationRepository {
     public List<PermitApplication> findAll() {
         return List.copyOf(applications.values());
     }
+
+    @Override
+    public void deleteById(UUID id){
+        applications.remove(id);
+    }
 }

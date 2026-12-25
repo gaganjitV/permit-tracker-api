@@ -35,6 +35,10 @@ public class PermitApplication {
         status = next;
     }
 
+    public boolean canBeDeleted(){
+        return status == ApplicationStatus.DRAFT;
+    }
+
     /** Every change so far, oldest first. Callers must not be able to modify it. */
     public List<StatusChange> history() {
         return List.copyOf(history);

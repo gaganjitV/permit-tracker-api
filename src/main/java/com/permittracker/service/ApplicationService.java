@@ -129,6 +129,18 @@ public class ApplicationService {
         return note;
     }
 
+    @Transactional
+    public void delete(UUID id, CurrentUser user) {
+        PermitApplication application = find(id, user);
+        if (user.staff()) {
+            throw new NotAllowedException("Only the applicant can delete a draft");
+        }
+        if (!application.canBeDeleted()) {
+            throw new NotAllowedException("Only a draft can be deleted");
+        }
+        applications.deleteById(id);
+    }
+
     private static Set<ApplicationStatus> movesFor(CurrentUser user) {
         return user.staff() ? STAFF_MOVES : APPLICANT_MOVES;
     }

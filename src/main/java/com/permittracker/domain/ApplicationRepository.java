@@ -22,4 +22,6 @@ public interface ApplicationRepository {
 
     /** All applications, in the order they were first saved. */
     List<PermitApplication> findAll();
+
+    void deleteById(UUID id);
 }
